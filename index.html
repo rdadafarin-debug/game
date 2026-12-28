@@ -1,0 +1,118 @@
+<!DOCTYPE html>
+<html lang="fa" dir="rtl">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>بازی حافظه کارت‌ها</title>
+<style>
+*{box-sizing:border-box;margin:0;padding:0;font-family:Tahoma,sans-serif}
+body{min-height:100vh;background:linear-gradient(135deg,#1a1a40,#270082,#7A0BC0);color:#fff;display:flex;justify-content:center;padding:16px}
+.box{width:100%;max-width:520px;text-align:center}
+h1{font-size:24px;margin:8px 0}
+.sub{font-size:13px;opacity:.85;margin-bottom:10px}
+.hud{display:flex;gap:8px;margin:10px 0}
+.h{flex:1;background:rgba(255,255,255,.14);border:1px solid rgba(255,255,255,.25);border-radius:12px;padding:8px}
+.h b{display:block;font-size:20px;margin-top:2px}
+.gold{background:linear-gradient(180deg,#FFD700,#FF9A00);color:#4a2b00;border:none;font-weight:bold}
+#board{display:grid;grid-template-columns:repeat(4,1fr);gap:10px;margin:12px 0}
+.card{aspect-ratio:3/3.8;perspective:600px;cursor:pointer}
+.in{position:relative;width:100%;height:100%;transition:transform .4s;transform-style:preserve-3d}
+.card.flip .in{transform:rotateY(180deg)}
+.f{position:absolute;inset:0;display:flex;align-items:center;justify-content:center;font-size:36px;border-radius:14px;backface-visibility:hidden}
+.a{background:#eef2ff;border:2px solid #fff;font-size:28px;color:#270082;font-weight:bold}
+.b{background:linear-gradient(180deg,#fff8d6,#ffe36e);transform:rotateY(180deg);border:2px solid gold}
+.card.ok .b{background:linear-gradient(180deg,#b6ff9e,#2ecc71);border-color:#fff}
+button{border:none;border-radius:10px;padding:10px 18px;font-size:15px;cursor:pointer;margin:4px}
+.r{background:#FFD700;font-weight:bold}
+.z{background:rgba(255,255,255,.15);color:#fff;border:1px solid rgba(255,255,255,.4)}
+#msg{min-height:26px;margin:8px 0;color:#FFE36E;font-weight:bold}
+#win{position:fixed;inset:0;background:rgba(0,0,0,.7);display:none;align-items:center;justify-content:center;padding:20px}
+#win.show{display:flex}
+.m{background:#fff;color:#222;border-radius:18px;padding:24px;max-width:340px;width:100%;text-align:center}
+</style>
+</head>
+<body>
+<div class="box">
+<h1>🎴 بازی حافظه کارت‌ها</h1>
+<p class="sub">هر جفت درست = ۱۰ سکه 🪙 + جایزه کمبو 🔥</p>
+<div class="hud">
+<div class="h gold">🪙 سکه<b id="c">۰</b></div>
+<div class="h">🔥 کمبو<b id="k">۰</b></div>
+<div class="h">👣 حرکت<b id="m">۰</b></div>
+</div>
+<div id="board"></div>
+<div id="msg">یک کارت را برگردان!</div>
+<div>
+<button class="r" onclick="start()">🔄 شروع دوباره</button>
+<button class="z" onclick="reset()">صفر کردن سکه</button>
+</div>
+<p style="font-size:12px;opacity:.7;margin-top:8px">رکورد: <span id="best">۰</span></p>
+</div>
+<div id="win"><div class="m"><div style="font-size:55px">🏆🪙</div><h2>بردی!</h2><p id="wt"></p><br><button class="r" onclick="document.getElementById('win').classList.remove('show');start()">🎮 یک دست دیگر</button></div></div>
+<script>
+const fa=n=>Number(n).toLocaleString('fa-IR');
+const icons=["🍕","🚀","🦊","🐬","🌵","🎧","🍓","⚽"];
+let deck=[],f=null,lock=false,match=0,moves=0,combo=0;
+let coins=parseInt(localStorage.getItem('mc')||'0');
+let best=parseInt(localStorage.getItem('mb')||'0');
+function sh(a){for(let i=a.length-1;i>0;i--){let j=Math.floor(Math.random()*(i+1));[a[i],a[j]]=[a[j],a[i]];}return a;}
+function start(){
+match=0;moves=0;combo=0;f=null;lock=false;
+deck=sh([...icons,...icons]);
+let b=document.getElementById('board');b.innerHTML="";
+document.getElementById('msg').textContent="یک کارت را برگردان!";
+deck.forEach(e=>{
+let d=document.createElement('div');d.className='card';d.dataset.e=e;
+d.innerHTML='<div class="in"><div class="f a">؟</div><div class="f b">'+e+'</div></div>';
+d.onclick=()=>flip(d);b.appendChild(d);
+});
+upd();
+}
+function flip(d){
+if(lock||d.classList.contains('flip'))return;
+snd(400,.1);d.classList.add('flip');
+if(!f){f=d;return;}
+moves++;lock=true;
+if(f.dataset.e===d.dataset.e){
+setTimeout(()=>{
+f.classList.add('ok');d.classList.add('ok');
+combo++;let r=10+(combo>=2?combo*2:0);coins+=r;match++;
+float("+"+fa(r)+" 🪙",d);snd(900,.12);setTimeout(()=>snd(1350,.15),90);
+document.getElementById('msg').textContent=combo>=2?"کمبوی "+fa(combo)+"! عالی! 🔥":"آفرین! 🎉";
+f=null;lock=false;upd();win();
+},400);
+}else{
+let a=f,b2=d;f=null;
+setTimeout(()=>{a.classList.remove('flip');b2.classList.remove('flip');lock=false;combo=0;upd();document.getElementById('msg').textContent="اشتباه شد!";},700);
+}
+upd();
+}
+function win(){
+if(match===8){
+let bonus=30;coins+=bonus;
+if(coins>best){best=coins;localStorage.setItem('mb',best);}
+document.getElementById('wt').innerHTML="در "+fa(moves)+" حرکت<br>سکه‌ها: <b>"+fa(coins)+" 🪙</b><br>جایزه برد: +"+fa(bonus);
+setTimeout(()=>document.getElementById('win').classList.add('show'),500);
+[523,659,784,1046].forEach((x,i)=>setTimeout(()=>snd(x,.25),i*130));
+upd();
+}
+}
+function upd(){
+document.getElementById('c').textContent=fa(coins);
+document.getElementById('k').textContent=fa(combo);
+document.getElementById('m').textContent=fa(moves);
+document.getElementById('best').textContent=fa(best);
+localStorage.setItem('mc',coins);
+}
+function reset(){coins=0;best=0;localStorage.setItem('mc','0');localStorage.setItem('mb','0');start();}
+function float(t,el){
+let r=el.getBoundingClientRect();let s=document.createElement('div');
+s.textContent=t;s.style.cssText="position:fixed;left:"+(r.left+10)+"px;top:"+r.top+"px;color:#FFD700;font-weight:bold;font-size:20px;z-index:99;transition:all 1s";
+document.body.appendChild(s);setTimeout(()=>{s.style.transform="translateY(-60px)";s.style.opacity="0";},10);setTimeout(()=>s.remove(),1000);
+}
+let ac=null;
+function snd(fr,du){try{ac=ac||new (window.AudioContext||window.webkitAudioContext)();let o=ac.createOscillator(),g=ac.createGain();o.type='sine';o.frequency.value=fr;g.gain.value=.15;o.connect(g);g.connect(ac.destination);o.start();g.gain.exponentialRampToValueAtTime(.001,ac.currentTime+du);o.stop(ac.currentTime+du);}catch(e){}}
+start();
+</script>
+</body>
+</html>
