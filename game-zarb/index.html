@@ -1,0 +1,106 @@
+<!DOCTYPE html>
+<html lang="fa" dir="rtl">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>شهربازی الگویابی - خانم همتی</title>
+<style>
+*{box-sizing:border-box}
+body{margin:0;min-height:100vh;padding:14px 10px;font-family:Tahoma,sans-serif;text-align:center;color:#fff;background:linear-gradient(150deg,#311b92,#9c27b0,#e91e63,#ff9800,#ffeb3b)}
+.card{max-width:500px;margin:18px auto;padding:20px 14px;background:#ffffffed;color:#512080;border:5px solid #ffd700;border-radius:28px;box-shadow:0 8px 25px #311b9280}
+h1{color:#8e24aa;font-size:24px}h2{font-size:19px}
+input{padding:12px;border:2px solid #ba68c8;border-radius:15px;font-size:18px;text-align:center;width:85%;margin:12px}
+button{border:0;border-radius:17px;padding:13px 20px;margin:7px;font-size:24px;cursor:pointer;background:linear-gradient(135deg,#ffeb3b,#ff9800);box-shadow:0 4px 0 #b36b00}
+button:active{transform:translateY(3px)}
+#game,#finish{display:none}
+.pattern,.options{display:flex;justify-content:flex-start;align-items:center;flex-wrap:wrap;gap:7px;margin:22px 0;direction:ltr}
+.pattern{width:100%;overflow-x:auto;padding:5px 2px}
+.item{background:#f3e5f5;border:2px solid #ba68c8;border-radius:14px;padding:10px;font-size:30px;min-width:50px;flex:0 0 auto}
+.option{min-width:75px;font-size:32px;background:#e1f5fe;border:3px solid #29b6f6}
+#message{font-weight:bold;font-size:19px;min-height:55px;line-height:1.8}
+.gold{color:#e6a000}
+.small{font-size:15px}
+</style>
+</head>
+<body>
+<div class="card" id="start">
+<h1>🎡 شهربازی الگویابی 🎡</h1>
+<h2>به شهر قهرمانان خوش آمدی!</h2>
+<p style="font-weight:bold;color:#8e24aa;font-size:18px">آموزگار: خانم همتی 🌷</p>
+<p>نام بازیکن را بنویس:</p>
+<input id="player" placeholder="نام قهرمان">
+<br><button onclick="startGame()">شروع بازی 🌈</button>
+<p>با دقت نگاه کن و الگو را کامل کن! ⭐</p>
+</div>
+<div class="card" id="game">
+<h1>🌟 بازی الگویابی 🌟</h1>
+<p id="playerName"></p>
+<p>مرحله: <span id="level">۱</span> از ۳۰</p>
+<p>امتیاز: <span id="score">۰</span> | فرصت: <span id="lives">❤️❤️❤️</span></p>
+<h2>الگو را کامل کن!</h2>
+<div class="pattern" id="pattern"></div>
+<div class="options" id="options"></div>
+<div id="message"></div>
+<p class="small">الگو از سمت چپ شروع می‌شود ⭐</p>
+</div>
+<div class="card" id="finish">
+<h1 class="gold">🏆 آفرین قهرمان! 🏆</h1>
+<h2 id="winner"></h2><p>تو قهرمان الگویابی شدی! 🎊</p>
+<h2>خانم همتی به تو افتخار می‌کند! 🌷</h2>
+<button onclick="restart()">🔄 بازی دوباره</button>
+</div>
+<script>
+const stages=[
+{p:['🔴','🔵','🔴','🔵'],a:'🔴',o:['🔴','🟢','🔵']},
+{p:['⭐','🌙','⭐','🌙'],a:'⭐',o:['☀️','⭐','🌙']},
+{p:['🍎','🍐','🍎','🍐'],a:'🍎',o:['🍌','🍎','🍐']},
+{p:['🟡','🟡','🔵','🔵','🟡','🟡'],a:'🔵',o:['🟡','🔵','🔴']},
+{p:['🐱','🐱','🐶','🐶','🐱','🐱'],a:'🐶',o:['🐰','🐱','🐶']},
+{p:['🌸','🌼','🌸','🌼','🌸'],a:'🌼',o:['🌻','🌸','🌼']},
+{p:['🔺','🔵','🟩','🔺','🔵'],a:'🟩',o:['🔺','🔵','🟩']},
+{p:['🚗','🚕','🚙','🚗','🚕'],a:'🚙',o:['🚗','🚙','🚕']},
+{p:['🍓','🍓','🍋','🍋','🍓','🍓'],a:'🍋',o:['🍋','🍊','🍓']},
+{p:['🎈','🎁','🎈','🎁','🎈'],a:'🎁',o:['🎉','🎈','🎁']},
+{p:['🟣','🟠','🟢','🟣','🟠'],a:'🟢',o:['🟣','🟢','🟠']},
+{p:['🐟','🐠','🐟','🐠','🐟'],a:'🐠',o:['🐬','🐟','🐠']},
+{p:['☀️','☀️','🌧️','🌧️','☀️','☀️'],a:'🌧️',o:['☀️','🌧️','🌈']},
+{p:['🍪','🥛','🍪','🥛','🍪'],a:'🥛',o:['🍪','🍰','🥛']},
+{p:['🟦','🟦','🟥','🟦','🟦','🟥'],a:'🟦',o:['🟦','🟥','🟨']},
+{p:['🐝','🌼','🐝','🌼','🐝'],a:'🌼',o:['🐝','🌷','🌼']},
+{p:['1️⃣','2️⃣','3️⃣','1️⃣','2️⃣'],a:'3️⃣',o:['1️⃣','3️⃣','2️⃣']},
+{p:['🍉','🍇','🍊','🍉','🍇'],a:'🍊',o:['🍉','🍊','🍇']},
+{p:['🔶','🔷','🔷','🔶','🔷','🔷'],a:'🔶',o:['🔶','🔷','🟢']},
+{p:['🐸','🐸','🦋','🐸','🐸'],a:'🦋',o:['🐸','🐞','🦋']},
+{p:['🌳','🌲','🌳','🌲','🌳'],a:'🌲',o:['🌳','🌲','🌴']},
+{p:['🟢','🟡','🟡','🟢','🟡'],a:'🟡',o:['🟢','🟡','🔴']},
+{p:['⚽','🏀','⚽','🏀','⚽'],a:'🏀',o:['⚽','🏐','🏀']},
+{p:['🟧','🟧','🟪','🟪','🟧','🟧'],a:'🟪',o:['🟧','🟪','🟩']},
+{p:['🐻','🐼','🐻','🐼','🐻'],a:'🐼',o:['🐻','🐼','🐨']},
+{p:['🍋','🍋','🍒','🍋','🍋'],a:'🍒',o:['🍋','🍒','🍓']},
+{p:['🔵','🟢','🟡','🔵','🟢'],a:'🟡',o:['🔵','🟡','🟢']},
+{p:['🎵','🎶','🎵','🎶','🎵'],a:'🎶',o:['🎼','🎵','🎶']},
+{p:['🟥','🟨','🟩','🟥','🟨'],a:'🟩',o:['🟥','🟩','🟨']},
+{p:['🌟','🌟','🎈','🌟','🌟','🎈'],a:'🌟',o:['🌟','🎈','🎁']}
+];
+let stage=0,score=0,lives=3,locked=false,audioCtx=null;
+const $=id=>document.getElementById(id);
+function fa(n){return String(n).replace(/[0-9]/g,d=>'۰۱۲۳۴۵۶۷۸۹'[d]);}
+function getCtx(){if(!audioCtx)audioCtx=new(window.AudioContext||window.webkitAudioContext)();if(audioCtx.state==='suspended')audioCtx.resume();return audioCtx;}
+function tone(freq,dur=.18,type='triangle',vol=.08,delay=0){
+ try{const c=getCtx(),o=c.createOscillator(),g=c.createGain();o.type=type;o.frequency.value=freq;g.gain.setValueAtTime(.0001,c.currentTime+delay);g.gain.exponentialRampToValueAtTime(vol,c.currentTime+delay+.02);g.gain.exponentialRampToValueAtTime(.0001,c.currentTime+delay+dur);o.connect(g);g.connect(c.destination);o.start(c.currentTime+delay);o.stop(c.currentTime+delay+dur+.02);}catch(e){}
+}
+function cheer(){
+ // چند نت شاد به همراه صدای دست‌زدن مصنوعی
+ [660,880,990,1320].forEach((f,i)=>tone(f,.22,'triangle',.11,i*.13));
+ try{const c=getCtx();for(let i=0;i<12;i++){let dur=.065,buffer=c.createBuffer(1,Math.floor(c.sampleRate*dur),c.sampleRate),data=buffer.getChannelData(0);for(let j=0;j<data.length;j++)data[j]=(Math.random()*2-1)*Math.pow(1-j/data.length,2);let src=c.createBufferSource(),filter=c.createBiquadFilter(),gain=c.createGain();src.buffer=buffer;filter.type='highpass';filter.frequency.value=1000;gain.gain.value=.11;src.connect(filter);filter.connect(gain);gain.connect(c.destination);src.start(c.currentTime+.18+i*.12);}}catch(e){}
+}
+function sound(freq=700){tone(freq,.3,'sine',.1);}
+function startGame(){ $('start').style.display='none';$('finish').style.display='none';$('game').style.display='block';$('playerName').textContent='قهرمان ما: '+($('player').value.trim()||'قهرمان');stage=0;score=0;lives=3;render();}
+function render(){locked=false;const s=stages[stage];$('level').textContent=fa(stage+1);$('score').textContent=fa(score);$('lives').textContent='❤️'.repeat(lives);$('pattern').innerHTML=s.p.map(x=>'<span class="item">'+x+'</span>').join('')+'<span class="item">❓</span>';$('message').textContent='کدام شکل ادامه الگو است؟';$('options').innerHTML='';[...s.o].sort(()=>Math.random()-.5).forEach(x=>{const b=document.createElement('button');b.className='option';b.textContent=x;b.onclick=()=>answer(x);$('options').appendChild(b);});}
+function answer(x){if(locked)return;locked=true;if(x===stages[stage].a){score+=10;cheer();$('message').textContent=['آفرین قهرمانم! 🌟','بسیار عالی! 👏','آفرین باهوشم! 💛','خانم همتی به تو افتخار می‌کند! 🌈','تو فوق‌العاده‌ای! 🏆'][stage%5];$('score').textContent=fa(score);setTimeout(()=>{stage++;if(stage>=stages.length)finish();else render();},1200);}else{lives--;sound(220);$('lives').textContent='❤️'.repeat(lives);$('message').textContent='هیچ اشکالی نداره، باز هم تلاش کن! 💕';setTimeout(()=>{if(lives<=0)gameOver();else locked=false;},850);}}
+function finish(){$('game').style.display='none';$('finish').style.display='block';$('winner').textContent='🏅 قهرمانی '+($('player').value.trim()||'قهرمان')+' 🏅';cheer();}
+function gameOver(){$('message').textContent='این بار نشد! دوباره تلاش کن قهرمان! 🌷';setTimeout(()=>{stage=0;score=0;lives=3;render();},1600);}
+function restart(){$('finish').style.display='none';$('start').style.display='block';}
+</script>
+</body>
+</html>
