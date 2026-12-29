@@ -1,0 +1,72 @@
+<!doctype html>
+<html lang="fa" dir="rtl">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <meta name="theme-color" content="#172554">
+  <title>بازی‌خانه آموزشی</title>
+  <style>
+    *{box-sizing:border-box}
+    body{
+      margin:0;min-height:100vh;padding:32px 16px;
+      font-family:Tahoma,"Segoe UI",sans-serif;color:#fff;
+      background:
+        radial-gradient(circle at 12% 18%,rgba(56,189,248,.28),transparent 28%),
+        radial-gradient(circle at 88% 82%,rgba(167,139,250,.25),transparent 30%),
+        linear-gradient(135deg,#0f172a,#172554 55%,#312e81);
+      display:flex;align-items:center;justify-content:center;
+    }
+    .wrap{width:min(760px,100%);text-align:center}
+    .symbol{font-size:42px;margin-bottom:8px}
+    h1{font-size:clamp(25px,5vw,38px);margin:8px 0 10px}
+    .intro{color:#dbeafe;margin:0 0 30px;font-size:15px;line-height:2}
+    .games{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:16px}
+    .game{
+      min-height:142px;padding:22px 16px;border:1px solid rgba(255,255,255,.2);
+      border-radius:20px;text-decoration:none;color:#fff;
+      background:rgba(255,255,255,.10);backdrop-filter:blur(8px);
+      box-shadow:0 10px 28px rgba(0,0,0,.16);
+      display:flex;flex-direction:column;align-items:center;justify-content:center;gap:12px;
+      transition:transform .18s ease,background .18s ease;
+    }
+    .game:hover{transform:translateY(-4px);background:rgba(255,255,255,.18)}
+    .icon{font-size:35px;line-height:1}
+    .name{font-size:18px;font-weight:700}
+    .hint{font-size:12px;color:#dbeafe}
+    footer{margin-top:28px;color:#bfdbfe;font-size:12px}
+    @media(max-width:440px){.games{gap:11px}.game{min-height:125px;padding:16px 10px}.name{font-size:16px}}
+  </style>
+</head>
+<body>
+  <main class="wrap">
+    <div class="symbol" aria-hidden="true">🎓✨</div>
+    <h1>بازی‌خانه آموزشی</h1>
+    <p class="intro">یاد بگیر، بازی کن و از یادگیری لذت ببر!</p>
+
+    <nav class="games" aria-label="فهرست بازی‌ها">
+      <a class="game" href="game-zarb/index.html">
+        <span class="icon" aria-hidden="true">✖️</span>
+        <span class="name">بازی ضرب</span>
+        <span class="hint">تمرین و تقویت جدول ضرب</span>
+      </a>
+      <a class="game" href="game-kasrha/index.html">
+        <span class="icon" aria-hidden="true">🍕</span>
+        <span class="name">بازی کسرها</span>
+        <span class="hint">یادگیری تصویری کسرها</span>
+      </a>
+      <a class="game" href="game-hafeze/index.html">
+        <span class="icon" aria-hidden="true">🧠</span>
+        <span class="name">بازی حافظه</span>
+        <span class="hint">تمرکز و تقویت حافظه</span>
+      </a>
+      <a class="game" href="game-kart-ha/index.html">
+        <span class="icon" aria-hidden="true">🃏</span>
+        <span class="name">بازی کارت‌ها</span>
+        <span class="hint">بازی و یادگیری با کارت‌ها</span>
+      </a>
+    </nav>
+
+    <footer>بازی‌خانه آموزشی | با آرزوی یادگیری شاد و موفق</footer>
+  </main>
+</body>
+</html>
